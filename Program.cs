@@ -16,17 +16,11 @@ Console.WriteLine($"Максимальный элемент: {mostExpensive.Name
 string directoryPath = args.Length > 0 ? args[0] : Directory.GetCurrentDirectory();
 var searcher = new FileSearcher();
 
-// Полный обход: сообщение для каждого найденного файла.
+// Обработчик выводит первый найденный файл и отменяет дальнейший поиск.
 searcher.FileFound += PrintFile;
 try
 {
     Console.WriteLine($"Поиск файлов в каталоге: {directoryPath}");
-    searcher.Search(directoryPath);
-    searcher.FileFound -= PrintFile;
-
-    // Второй обход показывает отмену из обработчика после первого файла.
-    searcher.FileFound += CancelAfterFirstFile;
-    Console.WriteLine("Повторный поиск с отменой после первого файла:");
     searcher.Search(directoryPath);
 }
 catch (Exception error) when (error is IOException or UnauthorizedAccessException or ArgumentException)
@@ -38,11 +32,6 @@ catch (Exception error) when (error is IOException or UnauthorizedAccessExceptio
 return 0;
 
 static void PrintFile(object? sender, FileArgs args)
-{
-    Console.WriteLine($"FileFound: {args.FileName}");
-}
-
-static void CancelAfterFirstFile(object? sender, FileArgs args)
 {
     Console.WriteLine($"FileFound: {args.FileName}");
     args.Cancel = true;
